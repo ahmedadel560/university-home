@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة إيجار الشقق</title>
+  <style>
+    :root{
+      --bg:#0f172a; /* slate-900 */
+      --card:#111827; /* gray-900 */
+      --muted:#94a3b8; /* slate-400 */
+      --text:#e5e7eb; /* gray-200 */
+      --accent:#22c55e; /* green-500 */
+      --accent-2:#3b82f6; /* blue-500 */
+      --danger:#ef4444; /* red-500 */
+      --warning:#f59e0b; /* amber-500 */
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,#0b1226 0%, #0f172a 60%, #0b1226 100%);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;
+       color:var(--text);/**/
+      }
+    /* a{
+      color:inherit;
+      text-decoration:none;
+    } */
+    .container{max-width:1200px;margin:auto;padding:20px}
+    header{
+      position:sticky;top:0;z-index:50;background:rgba(15,23,42,.7);backdrop-filter:blur(10px);border-bottom:1px solid #1f2937
+    }
+    .nav{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:12px 20px}
+    .brand{
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      /* font-weight: 800; */
+    }
+    .brand .logo{
+      width:40px;
+      height:40px;
+      border-radius:20px;
+      /* background:conic-gradient(from 210deg,var(--accent),var(--accent-2)); */
+      background: linear-gradient(rgb(0, 0, 0),rgb(14, 14, 23));
+      box-shadow: 0 0 30px white;
+      display:grid;
+      place-items:center;
+      color:#0b1226;
+      font-weight:900
+    } 
+     .search{
+      display:flex;
+      gap:10px;
+      /* flex-wrap:wrap; */
+    } 
+    .search input,.search select{
+      background:#0b1226;
+      border:3px solid #1f2937;
+      color:white;
+      padding:10px 12px;
+      border-radius:12px;
+      /* outline:none; */
+    }
+    .btn{
+      border:0px solid white;
+      border-radius:14px;
+      padding:10px 10px;
+      font-weight:600;
+      cursor:pointer;
+    }
+    .btn.accent{
+      background:var(--accent);
+      color:#06230f}
+    .btn.blue{
+      background:var(--accent-2);
+      color:#061a38
+    }
+    .btn.ghost{
+      background:#0b1226;
+      border:1px solid #1f2937;
+      color:var(--text)
+    }
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    @media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:640px){.grid{grid-template-columns:1fr}.search{flex-direction:column;align-items:stretch}}
+    .card{background:linear-gradient(180deg,#0b1226,#0e152b);border:1px solid #1f2937;border-radius:var(--radius);overflow:hidden;box-shadow:0 6px 30px rgba(0,0,0,.25);transition:transform .2s ease, box-shadow .2s}
+    .card:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+    .thumb{position:relative;height:200px;background:#111}
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);padding:6px 10px;border-radius:999px;border:1px solid #1f2937;font-size:12px}
+    .card-body{padding:14px}
+    .price{font-size:18px;font-weight:900}
+    .muted{color:var(--muted);font-size:14px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+    .footer{margin-top:30px;color:var(--muted);text-align:center}
+
+    /* Modal */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+    .modal.open{display:flex}
+    .dialog{width:min(980px,100%);max-height:90vh;overflow:auto;background:#0b1226;border:1px solid #1f2937;border-radius:24px}
+    .dialog-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #1f2937}
+    .dialog-content{padding:16px}
+    .close{background:transparent;border:0;color:var(--text);font-size:22px;cursor:pointer}
+
+    /* Carousel */
+    .carousel{position:relative;height:340px;border-radius:18px;overflow:hidden;background:#111}
+    .carousel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+    .carousel img.active{opacity:1}
+    .carousel .nav{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
+    .icon-btn{width:40px;height:40px;border-radius:999px;border:1px solid #1f2937;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;cursor:pointer}
+
+    /* Auth & Dashboard */
+    .auth-bar{display:flex;gap:8px}
+    .panel{background:#0b1226;border:1px solid #1f2937;border-radius:18px;padding:14px;margin:20px 0}
+    .panel h3{margin:6px 0 12px}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+    .field input, .field textarea{background:#0b1226;border:1px solid #1f2937;color:var(--text);padding:10px;border-radius:12px}
+    .field small{color:var(--muted)}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .chip{background:#0b1226;border:1px solid #1f2937;border-radius:999px;padding:6px 10px;font-size:12px}
+    .hidden{display:none}
+    .tag{font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid #1f2937;background:#0e152b}
+  </style>
+</head>
+<body>
+<header>
+  <div class="nav container">
+    
+    <div class="brand">
+      <div class="logo">🏠</div>
+      <div>
+        <div >سكنى</div>
+        <small class="muted">منصة ايجار الشقق</small>
+      </div>
+    </div>
+    <!-- <!-- <div class="search" style="flex:1;justify-content:center"> -->
+
+    <div class="search" style="flex: 1; justify-content: center;">
+      <input id="q" placeholder="ابحث باسم الشقة او الحى">
+      <select id="priceFilter">
+        <option value="">اختر السعر الذى تريده</option>
+              <option value="0-3000">حتى 3000</option>
+         <option value="6000-10000">بين 3000 - 6000 جنيه</option>
+        <option value="6000-10000">بين 6000 - 10000 جنيه</option>
+        <option value="10000">اعلى من 1000 جنيه</option>
+      </select>
+          <input id="roommates" type="number" placeholder="عدد الأفراد" />
+
+            <button class="btn ghost" id="clearFilters">مسح التفاصيل</button>
+    </div>
+
+    <div class="auth-bar">
+      <button class="btn blue" id="openLogin">تسجيل دخول</button>
+      <button class="btn accent" id="openSignup">إنشاء حساب</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section id="dash" class="hidden">
+    <div class="panel" id="welcome"></div>
+    <div id="ownerTools" class="hidden">
+      <div class="panel">
+        <h3>إضافة شقة جديدة (للـمالك)</h3>
+        <div class="field"><label>العنوان</label><input id="fTitle" placeholder="مثال: شقة فاخرة في مدينة نصر"/></div>
+        <div class="field"><label>السعر (جنيه)</label><input id="fPrice" type="number" min="0"/></div>
+        <div class="field"><label>الموقع</label><input id="fLocation" placeholder="الحي/المدينة"/></div>
+        <div class="field"><label>رقم التواصل</label><input id="fPhone" placeholder="01xxxxxxxxx"/></div>
+        <div class="field"><label>روابط الصور (افصل بينها بفواصل ,)</label>
+          <textarea id="fImages" rows="3" placeholder="https://images.unsplash.com/photo-... , https://images.unsplash.com/photo-... "></textarea>
+          <small>يمكنك استخدام روابط صور من الإنترنت (Unsplash, Pexels, ...)</small>
+        </div>
+        <div class="field"><label>الوصف</label><textarea id="fDesc" rows="3" placeholder="تفاصيل عن الشقة..."></textarea></div>
+        <button class="btn accent" id="addListing">نشر الشقة</button>
+      </div>
+    </div>
+    <div id="tenantTools" class="hidden">
+      <div class="panel">
+        <h3>المفضلة (للمستأجر)</h3>
+        <div id="favList" class="chips muted">لا توجد عناصر بعد.</div>
+      </div>
+    </div>
+    <button class="btn ghost" id="logout">تسجيل الخروج</button>
+  </section>
+
+  <section>
+    <div class="row" style="margin:14px 0">
+      <h2>الشقق المتاحة</h2>
+      <div class="chips">
+        <span class="tag">🔒 الحساب اختياري – تجربة كاملة محليًا</span>
+        <span class="tag">💾 يتم الحفظ على جهازك (localStorage)</span>
+      </div>
+    </div>
+    <div id="cards" class="grid"></div>
+  </section>
+
+  <div class="footer">© <span id="yr"></span> سكني. مشروع تجريبي بواجهة أمامية فقط (HTML/CSS/JS).</div>
+</main>
+
+<!-- Listing Modal -->
+<div id="listingModal" class="modal" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <div class="dialog-header">
+      <strong id="mTitle">تفاصيل الشقة</strong>
+      <button class="close" id="closeModal">✕</button>
+    </div>
+    <div class="dialog-content">
+      <div class="carousel" id="mCarousel"></div>
+      <div class="row" style="margin-top:12px">
+        <div class="price" id="mPrice">السعر</div>
+        <div class="muted" id="mLoc"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div>👤 المالك: <span id="mOwner"></span></div>
+        <div>📞 : رقم التواصل <span id="mPhone"></span></div>
+      </div>
+      <p style="margin-top:12px" id="mDesc"></p>
+      <div id="map" style="width: 100%; height: 300px; border-radius: 10px; margin-top: 10px;"></div>
+
+      <div class="row" style="margin-top:10px">
+        <button class="btn accent" id="contactOwner">اتصال بالمالك</button>
+        <button class="btn ghost" id="addFav">إضافة إلى المفضلة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Auth Modal (Login/Signup) -->
+<div id="authModal" class="modal" role="dialog" aria-modal="true">
+  <div class="dialog" style="max-width:520px">
+    <div class="dialog-header">
+      <strong id="authTitle">إنشاء حساب</strong>
+      <button class="close" id="closeAuth">✕</button>
+    </div>
+    <div class="dialog-content">
+      <div class="field"><label>الاسم</label><input id="aName" placeholder="اسمك الكامل"></div>
+      <div class="field"><label>البريد الإلكتروني</label><input id="aEmail" type="email" placeholder="you@example.com"></div>
+      <div class="field"><label>كلمة المرور</label><input id="aPass" type="password" placeholder="*******"></div>
+      <div class="field"><label>الدور</label>
+        <select id="aRole">
+          <option value="tenant">مستأجر</option>
+          <option value="owner">مالك</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn accent" id="doSignup">إنشاء حساب</button>
+        <button class="btn blue" id="doLogin">تسجيل دخول</button>
+      </div>
+      <small class="muted">لا توجد خوادم – يتم التخزين محليًا في المتصفح لأغراض العرض فقط.</small>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- Utilities & Storage ----------
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+  const db = {
+    users: JSON.parse(localStorage.getItem('users')||'[]'),
+    listings: JSON.parse(localStorage.getItem('listings')||'[]'),
+    session: JSON.parse(localStorage.getItem('session')||'null')
+  };
+  const save = () => {
+    localStorage.setItem('users', JSON.stringify(db.users));
+    localStorage.setItem('listings', JSON.stringify(db.listings));
+    localStorage.setItem('session', JSON.stringify(db.session));
+  };
+  const currency = n => new Intl.NumberFormat('ar-EG',{style:'currency',currency:'EGP',maximumFractionDigits:0}).format(n);
+
+  // ---------- Seed Data (if empty) ----------
+  function seed(){
+    if(db.listings.length) return;
+    const seedListings = [
+      {
+        id: crypto.randomUUID(),
+        title: 'شقة حديثة بإطلالة مدينة نصر',
+        price: 6500,
+        location: 'مدينة نصر، القاهرة',
+        owner: 'أحمد سامي',
+        phone: '01012345678',
+        images: [
+          'https://images.unsplash.com/photo-1505692794403-34d4982f88aa?q=80&w=1200&auto=format&fit=crop',
+          'https://images.unsplash.com/photo-1501045661006-fcebe0257c3f?q=80&w=1200&auto=format&fit=crop',
+          'https://images.unsplash.com/photo-1521782462922-9318be1cfd04?q=80&w=1200&auto=format&fit=crop'
+        ],
+        desc: 'شقة غرفتين وصالة، تشطيب سوبر لوكس، قريبة من المواصلات والخدمات.'
+      },
+      {
+        id: crypto.randomUUID(),
+        title: 'استوديو أنيق بالقرب من البحر',
+        price: 4200,
+        location: 'حي سابي باشا، الإسكندرية',
+        owner: 'محمود شرف',
+        phone: '01198765432',
+        images: [
+          'https://images.unsplash.com/photo-1494526585095-c41746248156?q=80&w=1200&auto=format&fit=crop',
+          'https://images.unsplash.com/photo-1493666438817-866a91353ca9?q=80&w=1200&auto=format&fit=crop',
+          'https://images.unsplash.com/photo-1493666438817-866a91353ca9?q=80&w=1200&auto=format&fit=crop'
+        ],
+        desc: 'استوديو مفروش بالكامل مع تكييف وإنترنت، يطل على شارع رئيسي.'
+      },
+      {
+        id: crypto.randomUUID(),
+        title: 'دوبلكس عائلي واسع',
+        price: 12000,
+        location: 'الشيخ زايد، الجيزة',
+        owner: 'هدى الصاوي',
+        phone: '01234567890',
+        images: [
+          'https://images.unsplash.com/photo-1502005229762-cf1b2da7cbb8?q=80&w=1200&auto=format&fit=crop',
+          'https://images.unsplash.com/photo-1505691723518-36a5ac3b2b8f?q=80&w=1200&auto=format&fit=crop',
+          'https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1200&auto=format&fit=crop'
+        ],
+        desc: '3 غرف نوم + غرفة مكتب، مطبخ أمريكي، جراج خاص، أمن 24/7.'
+      }
+    ];
+    db.listings = seedListings;
+    save();
+  }
+
+  // ---------- Rendering Cards ----------
+  const cards = $('#cards');
+  function renderCards(){
+    const q = $('#q').value.trim().toLowerCase();
+    const pf = $('#priceFilter').value;
+    let list = [...db.listings];
+    if(q){ list = list.filter(x => (x.title + ' ' + x.location + ' ' + x.owner).toLowerCase().includes(q)); }
+    if(pf){
+      const [min,max] = pf.split('-').map(Number);
+      list = list.filter(x => x.price >= min && x.price <= max);
+    }
+    if(!list.length){
+      cards.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center">لا توجد نتائج مطابقة حاليًا.</div>`;
+      return;
+    }
+    cards.innerHTML = list.map(item => `
+      <article class="card" data-id="${item.id}">
+        <div class="thumb">
+          <img src="${item.images[0]}" alt="${item.title}">
+          <span class="badge">${item.location}</span>
+        </div>
+        <div class="card-body">
+          <div class="row"><div class="price">${currency(item.price)}</div><span class="muted">شهريًا</span></div>
+          <div class="row"><div>${item.title}</div><small class="muted">👤 ${item.owner}</small></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn blue view" data-id="${item.id}">عرض التفاصيل</button>
+            <button class="btn ghost fav" data-id="${item.id}">♡ مفضلة</button>
+          </div>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  // ---------- Modal Logic ----------
+  const m = {
+    root: $('#listingModal'), title: $('#mTitle'), price: $('#mPrice'), owner: $('#mOwner'), phone: $('#mPhone'),
+    loc: $('#mLoc'), desc: $('#mDesc'), carousel: $('#mCarousel'), id:null
+  };
+  function openListing(id){
+    const item = db.listings.find(x=>x.id===id);
+    if(!item) return;
+    m.id = id;
+    m.title.textContent = item.title;
+    m.price.textContent = currency(item.price) + ' / شهريًا';
+    m.owner.textContent = item.owner;
+    m.phone.textContent = item.phone;
+    m.loc.textContent = item.location;
+    m.desc.textContent = item.desc || '';
+    m.carousel.innerHTML = '';
+    item.images.forEach((src,i)=>{
+      const img = document.createElement('img');
+      img.src = src; img.alt = item.title; if(i===0) img.classList.add('active');
+      m.carousel.appendChild(img);
+    });
+    const nav = document.createElement('div');
+    nav.className = 'nav';
+    nav.innerHTML = `<button class="icon-btn" id="prevImg">⟨</button><button class="icon-btn" id="nextImg">⟩</button>`;
+    m.carousel.appendChild(nav);
+    let idx = 0;
+    const imgs = ()=>Array.from(m.carousel.querySelectorAll('img'));
+    const show = i=>{ imgs().forEach((im,k)=>im.classList.toggle('active', k===i)); };
+    m.carousel.onclick = (e)=>{
+      if(e.target.id==='prevImg'){ idx = (idx-1+imgs().length)%imgs().length; show(idx); }
+      if(e.target.id==='nextImg'){ idx = (idx+1)%imgs().length; show(idx); }
+    };
+    m.root.classList.add('open');
+  }
+  $('#closeModal').onclick = ()=> m.root.classList.remove('open');
+  $('#contactOwner').onclick = ()=>{
+    const item = db.listings.find(x=>x.id===m.id);
+    if(!item) return;
+    alert(`تواصل مع ${item.owner}\nالهاتف: ${item.phone}`);
+  };
+  $('#addFav').onclick = ()=>{
+    if(!db.session){ alert('سجّل الدخول كمستأجر لإضافة للمفضلة.'); return; }
+    const user = db.users.find(u=>u.id===db.session.userId);
+    if(!user || user.role!=='tenant'){ alert('هذه الميزة للمستأجر فقط.'); return; }
+    user.favs = user.favs || [];
+    if(!user.favs.includes(m.id)) user.favs.push(m.id);
+    save();
+    renderFavs();
+    alert('تمت الإضافة إلى المفضلة ✅');
+  };
+
+  // ---------- Card Actions ----------
+  cards.addEventListener('click', (e)=>{
+    const id = e.target.closest('[data-id]')?.getAttribute('data-id');
+    if(!id) return;
+    if(e.target.classList.contains('view')) openListing(id);
+    if(e.target.classList.contains('fav')){
+      m.id = id; $('#addFav').click();
+    }
+  });
+
+  // ---------- Auth ----------
+  const authModal = $('#authModal');
+  const auth = { name: $('#aName'), email: $('#aEmail'), pass: $('#aPass'), role: $('#aRole') };
+  function openAuth(mode){ authModal.classList.add('open'); $('#authTitle').textContent = mode==='login'?'تسجيل دخول':'إنشاء حساب'; }
+  $('#openLogin').onclick = ()=>openAuth('login');
+  $('#openSignup').onclick = ()=>openAuth('signup');
+  $('#closeAuth').onclick = ()=>authModal.classList.remove('open');
+
+  $('#doSignup').onclick = ()=>{
+    if(!auth.name.value || !auth.email.value || !auth.pass.value){ return alert('من فضلك أكمل الحقول.'); }
+    if(db.users.some(u=>u.email===auth.email.value)) return alert('البريد مستخدم مسبقًا.');
+    const u = { id: crypto.randomUUID(), name: auth.name.value, email: auth.email.value, pass: auth.pass.value, role: auth.role.value, favs: [] };
+    db.users.push(u); db.session = { userId: u.id }; save();
+    authModal.classList.remove('open');
+    onSession();
+  };
+  $('#doLogin').onclick = ()=>{
+    const u = db.users.find(x=>x.email===auth.email.value && x.pass===auth.pass.value);
+    if(!u) return alert('بيانات غير صحيحة.');
+    db.session = { userId: u.id }; save(); authModal.classList.remove('open'); onSession();
+  };
+  $('#logout').onclick = ()=>{ db.session = null; save(); onSession(); };
+
+  function onSession(){
+    const logged = !!db.session;
+    const u = logged ? db.users.find(x=>x.id===db.session.userId) : null;
+    $('#dash').classList.toggle('hidden', !logged);
+    $('#openLogin').classList.toggle('hidden', logged);
+    $('#openSignup').classList.toggle('hidden', logged);
+    if(!logged) return;
+    $('#welcome').innerHTML = `<div class="row"><div>مرحبًا، <b>${u.name}</b> ✨</div><span class="chip">الدور: ${u.role==='owner'?'مالك':'مستأجر'}</span></div>`;
+    $('#ownerTools').classList.toggle('hidden', u.role!=='owner');
+    $('#tenantTools').classList.toggle('hidden', u.role!=='tenant');
+    renderFavs();
+  }
+
+  function renderFavs(){
+    const u = db.session ? db.users.find(x=>x.id===db.session.userId) : null;
+    if(!u || u.role!=='tenant'){ $('#favList').innerHTML = 'لا توجد عناصر.'; return; }
+    if(!u.favs || !u.favs.length){ $('#favList').innerHTML = 'لا توجد عناصر بعد.'; return; }
+    $('#favList').innerHTML = u.favs.map(id=>{
+      const it = db.listings.find(x=>x.id===id); if(!it) return '';
+      return `<span class="chip">${it.title} – ${currency(it.price)}</span>`;
+    }).join('');
+  }
+
+  // ---------- Owner: Add Listing ----------
+  $('#addListing').onclick = ()=>{
+    const title = $('#fTitle').value.trim();
+    const price = Number($('#fPrice').value);
+    const location = $('#fLocation').value.trim();
+    const phone = $('#fPhone').value.trim();
+    const images = $('#fImages').value.split(',').map(s=>s.trim()).filter(Boolean);
+    const desc = $('#fDesc').value.trim();
+    if(!title||!price||!location||!phone||images.length===0){ return alert('يرجى إدخال كل الحقول والصور.'); }
+    const u = db.users.find(x=>x.id===db.session?.userId);
+    const item = { id: crypto.randomUUID(), title, price, location, owner: u?.name||'مالك', phone, images, desc };
+    db.listings.unshift(item); save();
+    // reset
+    ['#fTitle','#fPrice','#fLocation','#fPhone','#fImages','#fDesc'].forEach(s=>$(s).value='');
+    renderCards();
+    alert('تم نشر الشقة بنجاح ✅');
+  };
+
+  // ---------- Filters ----------
+  $('#q').addEventListener('input', renderCards);
+  $('#priceFilter').addEventListener('change', renderCards);
+  $('#clearFilters').onclick = ()=>{ $('#q').value=''; $('#priceFilter').value=''; renderCards(); };
+
+  // ---------- Init ----------
+  seed();
+  renderCards();
+  onSession();
+  $('#yr').textContent = new Date().getFullYear();
+  function initMap() {
+  // مكان الشقة (lat = خط العرض, lng = خط الطول)
+  var apartmentLocation = { lat: 30.0444, lng: 31.2357 }; // مثال: القاهرة
+
+  // إنشاء الخريطة
+  var map = new google.maps.Map(document.getElementById("map"), {
+    zoom: 15,
+    center: apartmentLocation,
+  });
+
+  // إضافة ماركر للمكان
+  new google.maps.Marker({
+    position: apartmentLocation,
+    map: map,
+    title: "موقع الشقة",
+  });
+}
+
+</script>
+<script async
+    src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initMap">
+</script>
+
+</body>
+</html>
+
+
